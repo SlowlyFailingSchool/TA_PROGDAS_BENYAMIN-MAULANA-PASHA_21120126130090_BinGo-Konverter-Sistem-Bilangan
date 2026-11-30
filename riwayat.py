@@ -1,8 +1,7 @@
 from stack import Stack
 
 
-class Riwayat:
-    """Menyimpan riwayat konversi memakai Stack, jadi undo selalu menghapus yang terbaru."""
+class Riwayat: #  Menyimpan riwayat konversi memakai Stack, undo selalu ngehapus yang terbaru.
 
     def __init__(self):
         self.__tumpukan = Stack()
@@ -20,3 +19,7 @@ class Riwayat:
 
     def is_kosong(self):
         return self.__tumpukan.is_kosong()
+    
+    def kosongkan(self):
+        while not self.is_kosong():
+            self.undo()

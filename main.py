@@ -5,16 +5,17 @@ from konverter import Biner, Oktal, Desimal, Heksa, Teks
 from riwayat import Riwayat
 
 # warna tema gelap sederhana
-BG = "#1e1e2e"
-PANEL = "#2a2a3d"
-TEKS = "#e6e6f0"
-AKSEN = "#4cc9f0"
+# palet warna, 4 warna biru
+BG = "#1b262c"       # paling gelap, latar jendela
+PANEL = "#0f4c75"    # biru tua, kotak isian dan panel
+AKSEN = "#3282b8"    # biru sedang, tombol dan sorotan
+TEKS = "#bbe1fa"     # biru muda, tulisan
 ERROR = "#ff6b6b"
 
 # warna kotak pilihan (dropdown Dari dan Ke), ganti di sini kalau mau warna lain
-PILIHAN_BG = "#3a2f5b"
-PILIHAN_TEKS = "#ffffff"
-PILIHAN_AKSEN = "#f72585"
+PILIHAN_BG = PANEL
+PILIHAN_TEKS = TEKS
+PILIHAN_AKSEN = AKSEN
 
 
 def singkat(teks, batas=12):
@@ -29,7 +30,7 @@ class AplikasiBinGo:
         self.root = root
         self.root.title("BinGo - Konverter Sistem Bilangan")
         self.root.configure(bg=BG)
-        self.root.resizable(False, False)
+        self.root.resizable(True, True)
 
         # semua perhitungan ada di class Konverter, GUI hanya memanggil
         self.daftar_konverter = {
@@ -57,31 +58,47 @@ class AplikasiBinGo:
                   foreground=[("readonly", PILIHAN_TEKS)],
                   selectbackground=[("readonly", PILIHAN_BG)],
                   selectforeground=[("readonly", PILIHAN_TEKS)])
+        style.configure("Bingo.Vertical.TScrollbar", background=AKSEN,
+                        troughcolor=BG, arrowcolor=TEKS, bordercolor=BG,
+                        lightcolor=AKSEN, darkcolor=AKSEN)
+        style.map("Bingo.Vertical.TScrollbar",
+                  background=[("active", "#4a9bd1"), ("!active", AKSEN)])
         # daftar yang muncul saat dropdown dibuka
         self.root.option_add("*TCombobox*Listbox.background", PILIHAN_BG)
         self.root.option_add("*TCombobox*Listbox.foreground", PILIHAN_TEKS)
         self.root.option_add("*TCombobox*Listbox.selectBackground", PILIHAN_AKSEN)
         self.root.option_add("*TCombobox*Listbox.selectForeground", "#ffffff")
-        style.configure("Aksen.TButton", background=AKSEN, foreground="#101018",
+        style.configure("Aksen.TButton", background=AKSEN, foreground="#ffffff",
                         font=("Segoe UI", 10, "bold"), padding=6)
-        style.map("Aksen.TButton", background=[("active", "#7fdcf5")])
+        style.map("Aksen.TButton", background=[("active", "#4a9bd1")])
         style.configure("Biasa.TButton", background=PANEL, foreground=TEKS,
                         padding=6)
-        style.map("Biasa.TButton", background=[("active", "#3a3a55")])
+        style.map("Biasa.TButton", background=[("active", AKSEN)])
 
         # frame kiri (utama) dan kanan (riwayat)
         self.frame_utama = tk.Frame(self.root, bg=BG, padx=16, pady=14)
-        self.frame_utama.grid(row=0, column=0, sticky="n")
+        self.frame_utama.grid(row=0, column=0, sticky="nsew")
 
         self.frame_riwayat = tk.Frame(self.root, bg=PANEL, padx=12, pady=14)
         self.frame_riwayat.grid(row=0, column=1, sticky="ns")
+
+        # supaya isi ikut melebar saat jendela di-resize
+        self.root.columnconfigure(0, weight=1)
+        self.root.rowconfigure(0, weight=1)
 
         self.buat_bagian_utama()
         self.buat_bagian_riwayat()
         self.frame_riwayat.grid_remove()  # awalnya tertutup
 
+        # ukuran minimum jendela sama dengan ukuran awalnya
+        self.root.update_idletasks()
+        self.root.minsize(self.frame_utama.winfo_reqwidth(),
+                          self.frame_utama.winfo_reqheight())
+
     def buat_bagian_utama(self):
         f = self.frame_utama
+        f.columnconfigure(1, weight=1)  # kolom isian ikut melebar
+        f.rowconfigure(7, weight=1)     # area langkah ikut memanjang
 
         # judul dan tombol riwayat
         atas = tk.Frame(f, bg=BG)
@@ -89,9 +106,9 @@ class AplikasiBinGo:
         judul = tk.Frame(atas, bg=BG)
         judul.pack(side="left")
         tk.Label(judul, text="BinGo", font=("Segoe UI", 18, "bold"),
-                 bg=BG, fg=AKSEN).pack(anchor="w")
+                 bg=BG, fg=TEKS).pack(anchor="w")
         tk.Label(judul, text="Konversi bilangan dan teks, lengkap dengan langkahnya",
-                 font=("Segoe UI", 9), bg=BG, fg="#9a9ab5").pack(anchor="w")
+                 font=("Segoe UI", 9), bg=BG, fg=AKSEN).pack(anchor="w")
         self.tombol_riwayat = ttk.Button(atas, text="Riwayat >>",
                                          style="Biasa.TButton",
                                          command=self.toggle_riwayat)
@@ -103,26 +120,24 @@ class AplikasiBinGo:
         self.entry_bilangan = tk.Entry(f, width=40, bg=PANEL, fg=TEKS,
                                        insertbackground=TEKS, relief="flat",
                                        font=("Courier New", 12))
-        self.entry_bilangan.grid(row=1, column=1, sticky="w", pady=(10, 2))
+        self.entry_bilangan.grid(row=1, column=1, sticky="ew", pady=(10, 2))
         self.entry_bilangan.bind("<Return>", lambda e: self.konversi_klik())
 
         tk.Label(f, text="Dari", bg=BG, fg=TEKS).grid(row=2, column=0, sticky="w", pady=2)
         self.combo_asal = ttk.Combobox(f, values=nama_basis, state="readonly", width=37)
         self.combo_asal.set("Desimal")
-        self.combo_asal.grid(row=2, column=1, sticky="w", pady=2)
+        self.combo_asal.grid(row=2, column=1, sticky="ew", pady=2)
 
         tk.Label(f, text="Ke", bg=BG, fg=TEKS).grid(row=3, column=0, sticky="w", pady=2)
         self.combo_tujuan = ttk.Combobox(f, values=nama_basis, state="readonly", width=37)
         self.combo_tujuan.set("Biner")
-        self.combo_tujuan.grid(row=3, column=1, sticky="w", pady=2)
+        self.combo_tujuan.grid(row=3, column=1, sticky="ew", pady=2)
 
         # tombol
         baris_tombol = tk.Frame(f, bg=BG)
         baris_tombol.grid(row=4, column=0, columnspan=2, sticky="w", pady=10)
         ttk.Button(baris_tombol, text="Konversi", style="Aksen.TButton",
                    command=self.konversi_klik).pack(side="left", padx=(0, 6))
-        ttk.Button(baris_tombol, text="Undo", style="Biasa.TButton",
-                   command=self.undo_klik).pack(side="left", padx=6)
         ttk.Button(baris_tombol, text="Bersihkan", style="Biasa.TButton",
                    command=self.bersihkan).pack(side="left", padx=6)
 
@@ -133,39 +148,46 @@ class AplikasiBinGo:
 
         # hasil, memakai Text supaya hasil panjang turun ke baris berikutnya
         tk.Label(f, text="Hasil", bg=BG, fg=TEKS).grid(row=6, column=0, sticky="nw", pady=2)
-        self.teks_hasil = tk.Text(f, width=40, height=3, bg=PANEL, fg=AKSEN,
+        self.teks_hasil = tk.Text(f, width=40, height=3, bg=PANEL, fg=TEKS,
                                   relief="flat", wrap="char", padx=6, pady=4,
                                   font=("Courier New", 12, "bold"), state="disabled")
-        self.teks_hasil.grid(row=6, column=1, sticky="w", pady=2)
+        self.teks_hasil.grid(row=6, column=1, sticky="ew", pady=2)
         self.tampilkan_hasil("-")
 
         # langkah, dengan scrollbar
         tk.Label(f, text="Langkah", bg=BG, fg=TEKS).grid(row=7, column=0, sticky="nw", pady=(8, 2))
         kotak_langkah = tk.Frame(f, bg=BG)
-        kotak_langkah.grid(row=7, column=1, sticky="w", pady=(8, 2))
+        kotak_langkah.grid(row=7, column=1, sticky="nsew", pady=(8, 2))
         self.teks_langkah = tk.Text(kotak_langkah, width=50, height=14, bg=PANEL,
                                     fg=TEKS, relief="flat", font=("Courier New", 10),
                                     state="disabled", padx=6, pady=6, wrap="word")
         scroll = ttk.Scrollbar(kotak_langkah, orient="vertical",
+                               style="Bingo.Vertical.TScrollbar",
                                command=self.teks_langkah.yview)
         self.teks_langkah.config(yscrollcommand=scroll.set)
-        self.teks_langkah.pack(side="left")
+        self.teks_langkah.pack(side="left", fill="both", expand=True)
         scroll.pack(side="right", fill="y")
 
     def buat_bagian_riwayat(self):
         f = self.frame_riwayat
         tk.Label(f, text="Riwayat", font=("Segoe UI", 12, "bold"),
-                 bg=PANEL, fg=AKSEN).pack(anchor="w")
+                 bg=PANEL, fg=TEKS).pack(anchor="w")
         tk.Label(f, text="Klik item untuk mengisi input", bg=PANEL,
-                 fg="#9a9ab5", font=("Segoe UI", 8)).pack(anchor="w", pady=(0, 6))
+                 fg=AKSEN, font=("Segoe UI", 8)).pack(anchor="w", pady=(0, 6))
         self.list_riwayat = tk.Listbox(f, width=34, height=18, bg=BG, fg=TEKS,
                                        relief="flat", activestyle="none",
                                        selectbackground=AKSEN,
-                                       selectforeground="#101018",
+                                       selectforeground="#ffffff",
                                        exportselection=False,
                                        font=("Courier New", 10))
         self.list_riwayat.pack(fill="both", expand=True)
         self.list_riwayat.bind("<<ListboxSelect>>", self.pilih_riwayat)
+        ttk.Button(
+            f,
+            text="Hapus Riwayat",
+            style="Aksen.TButton",
+            command=self.hapus_riwayat
+        ).pack(fill="x", pady=(8, 0))
 
     # ---------- aksi ----------
     def toggle_riwayat(self):
@@ -176,6 +198,15 @@ class AplikasiBinGo:
             self.frame_riwayat.grid()
             self.tombol_riwayat.config(text="Riwayat <<")
         self.riwayat_tampil = not self.riwayat_tampil
+
+    def hapus_riwayat(self):
+        if self.riwayat.is_kosong():
+            self.tampilkan_error("Riwayat sudah kosong.")
+            return
+
+        self.riwayat.kosongkan()
+        self.perbarui_riwayat()
+        self.tampilkan_error("Semua riwayat berhasil dihapus.")
 
     def konversi_klik(self):
         nama_asal = self.combo_asal.get()

@@ -1,5 +1,4 @@
-class Stack:
-    """Tumpukan sederhana, yang masuk terakhir keluar pertama (LIFO)."""
+class Stack: # Tumpukan sederhana, yang masuk terakhir keluar pertama
 
     def __init__(self):
         # list dibuat privat (encapsulation), diakses lewat method saja
