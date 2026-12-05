@@ -1,7 +1,7 @@
 from stack import Stack
 
 
-class Konverter: # Tumpukan sederhana, yang masuk terakhir keluar pertama
+class Konverter: # Kelas induk, menyimpan basis dan digit valid serta konversi lewat desimal
 
     SEMUA_DIGIT = "0123456789ABCDEF"
 
